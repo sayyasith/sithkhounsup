@@ -58,6 +58,20 @@ input[readonly]{background:#F1F4F2;color:var(--muted)}
 .btn.out{background:#fff;color:#00674F;border:1.5px solid #009B77;box-shadow:0 4px 12px rgba(0,155,119,.12)}
 .pimg{width:46px;height:46px;border-radius:10px;border:1.5px dashed #B9C7C0;display:grid;place-items:center;cursor:pointer;overflow:hidden;background:#F6FAF8;font-size:18px}
 .pimg img{width:100%;height:100%;object-fit:cover}
+button.pimg{padding:0;font-family:inherit}
+.catsel{min-width:130px;cursor:pointer}
+.psheet{position:fixed;inset:0;z-index:80;background:rgba(0,38,28,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.psbox{background:#fff;width:min(420px,100%);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:psup .2s ease-out}
+@keyframes psup{from{transform:translateY(40px);opacity:0}}
+@media (min-width:701px){.psheet{align-items:center}.psbox{border-radius:22px}}
+.pshead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pshead img,.pshead>span{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#F6FAF8;display:grid;place-items:center;font-size:22px;border:1px solid #E4ECE8}
+.pshead div{flex:1}.pshead small,.psbtn small{display:block;color:var(--muted);font-size:12.5px}
+.psbtn{display:flex;align-items:center;gap:14px;width:100%;border:1.5px solid #E4ECE8;background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
+.psbtn span{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:#D7F5E6}
+.psbtn.cam span{background:linear-gradient(135deg,#FF9F1C,#FF6B00);box-shadow:0 0 16px rgba(255,122,0,.4)}
+.psbtn:hover{border-color:#009B77}
+.psbtn.del span{background:#FFE4E8}.psbtn.del b{color:var(--red)}
 .upbox{width:120px;height:120px;border:1.5px dashed #B9C7C0;border-radius:14px;display:grid;place-items:center;cursor:pointer;background:#F6FAF8;overflow:hidden;font-size:13px;color:var(--muted);text-align:center;padding:6px}
 .upbox img{width:100%;height:100%;object-fit:contain}
 .upbox.wide{width:220px;height:90px;background:#fff;cursor:default}
@@ -909,12 +923,12 @@ const pv=v=>v?fmt((+v||0)/rateFor(prodCur),CUR[prodCur].dec):'';
 const pin=el=>Math.round(numIn(el,CUR[prodCur].dec)*rateFor(prodCur));
 function setProdCur(c){prodCur=c;productsView()}
 function productsView(){
-  setTimeout(()=>{if(can('editPrices'))return;document.querySelectorAll('#main input,#main select').forEach(e=>e.disabled=true);document.querySelectorAll('#main .x,#main .ptitle-row .btn:not(.keep)').forEach(e=>e.style.display='none')});
+  setTimeout(()=>{if(can('editPrices'))return;document.querySelectorAll('#main input,#main select,#main button.pimg').forEach(e=>e.disabled=true);document.querySelectorAll('#main .x,#main .ptitle-row .btn:not(.keep)').forEach(e=>e.style.display='none')});
   $('#main').innerHTML=`<div class="ptitle-row"><div><h1>ລາຍການສິນຄ້າ & ລາຄາ</h1><div style="color:var(--muted);font-size:13px;margin-top:2px">${products.length} ລາຍການ · ແກ້ໄຂໃນຕາຕະລາງໄດ້ເລີຍ</div><div class="pcur"><span>ສະແດງລາຄາເປັນ:</span><div class="seg">${Object.entries(CUR).map(([k,c])=>`<button class="${prodCur===k?'on':''}" onclick="setProdCur('${k}')">${c.sym} ${tr(c.label)}</button>`).join('')}</div>${prodCur!=='LAK'?`<span>(1 ${CUR[prodCur].label} = ${fmt(rateFor(prodCur))} ກີບ)</span>`:''}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn out">⬆️ ນຳເຂົ້າ Excel<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importExcel(this.files[0]);this.value=''"></label><button class="btn out keep" onclick="exportExcel()">⬇️ ດາວໂຫຼດ Excel</button><button class="btn pri" onclick="addProd()">+ ເພີ່ມສິນຄ້າ</button></div></div>
   <div class="card" style="overflow:auto"><table class="t"><tr><th>ຮູບ</th><th>ໝວດ</th><th>ຊື່ສິນຄ້າ</th><th class="n">ລາຄາຂາຍ</th>${can('editPrices')?'<th class="n">ລາຄາຕົ້ນທຶນ</th>':''}<th>ຫົວໜ່ວຍ</th><th>ບ່ອນວາງ (Shelf)</th><th>ຄ່າຂົນສົ່ງ</th><th>ໝາຍເຫດ</th><th></th></tr>
   ${products.map((p,k)=>`<tr>
-   <td style="white-space:nowrap"><label class="pimg" title="ອັບໂຫຼດຮູບ">${p.img?`<img src="${p.img}" alt="">`:'📷'}<input type="file" accept="image/*" hidden onchange="setProdImg(${k},this.files[0])"></label>${p.img?`<button class="x" style="font-size:14px" title="ລຶບຮູບ" onclick="products[${k}].img='';saveProd(${k});productsView()">×</button>`:''}</td>
-   <td><input value="${esc(p.cat)}" onchange="products[${k}].cat=this.value;saveProd(${k})"></td>
+   <td><button class="pimg" title="ຖ່າຍ / ອັບໂຫຼດຮູບ" onclick="photoSheet(${k})">${p.img?`<img src="${p.img}" alt="">`:'📷'}</button></td>
+   <td><select class="catsel" onchange="setProdCat(${k},this)">${catOptions(p.cat)}</select></td>
    <td><input value="${esc(p.name)}" style="min-width:180px" onchange="products[${k}].name=this.value;saveProd(${k})"></td>
    <td><input type="text" inputmode="numeric" value="${pv(p.price)}" style="text-align:right;min-width:110px;${p.price?'':'background:#fff7ec'}" oninput="numIn(this,CUR[prodCur].dec)" onchange="products[${k}].price=pin(this);saveProd(${k})"></td>
    ${can('editPrices')?`<td><input type="text" inputmode="numeric" value="${pv(p.cost)}" style="text-align:right;min-width:110px;background:#F3F7F5" oninput="numIn(this,CUR[prodCur].dec)" onchange="products[${k}].cost=pin(this);saveProd(${k})"></td>`:''}
@@ -925,6 +939,27 @@ function productsView(){
    <td><button class="x" onclick="if(confirm('ລຶບ?')){removeRow(products[${k}].id,'product');products.splice(${k},1);saveLocal();queueCatalog();productsView()}">×</button></td></tr>`).join('')}</table>
   <p style="color:var(--muted);font-size:13px">💡 ຊ່ອງສີສົ້ມ = ຍັງບໍ່ມີລາຄາ · ກົດ 📷 ເພື່ອໃສ່ຮູບສິນຄ້າ · ນຳເຂົ້າ Excel: ຕ້ອງມີຫົວຖັນ "ຊື່ສິນຄ້າ" ແລະ "ລາຄາຂາຍ" (ຖັນ "ລາຄາຕົ້ນທຶນ" ມີ ຫຼື ບໍ່ມີ ກໍໄດ້) (ດາວໂຫຼດ Excel ເພື່ອເບິ່ງແບບຟອມ)</p></div>`;
 }
+/* category: pick an existing one or type a new one */
+const prodCats=()=>[...new Set(products.map(p=>(p.cat||'').trim()).filter(Boolean))];
+function catOptions(sel){const cs=prodCats();if(sel&&!cs.includes(sel))cs.push(sel);
+  return cs.map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>${esc(c)}</option>`).join('')+`<option value="__new">${tr('➕ ພິມໝວດໃໝ່...')}</option>`}
+function setProdCat(k,el){
+  if(el.value==='__new'){const n=(prompt('ຊື່ໝວດໃໝ່:')||'').trim();if(!n){el.value=products[k].cat||'';return}products[k].cat=n}
+  else products[k].cat=el.value;
+  saveProd(k);productsView();
+}
+/* product photo: take with the camera or choose from the gallery / files */
+function photoSheet(k){
+  const p=products[k];closePhotoSheet();
+  const d=document.createElement('div');d.id='psheet';d.className='psheet';
+  d.innerHTML=`<div class="psbox"><div class="pshead">${p.img?`<img src="${p.img}" alt="">`:'<span>📷</span>'}<div><b>${esc(p.name||'ສິນຄ້າ')}</b><small>ຮູບສິນຄ້າ</small></div><button class="x" onclick="closePhotoSheet()">×</button></div>
+    <label class="psbtn cam"><span>📸</span><div><b>ຖ່າຍຮູບ</b><small>ເປີດກ້ອງມືຖື</small></div><input type="file" accept="image/*" capture="environment" hidden onchange="closePhotoSheet();setProdImg(${k},this.files[0])"></label>
+    <label class="psbtn"><span>🖼️</span><div><b>ເລືອກຮູບ</b><small>ຈາກຄັງຮູບ ຫຼື ໄຟລ໌</small></div><input type="file" accept="image/*" hidden onchange="closePhotoSheet();setProdImg(${k},this.files[0])"></label>
+    ${p.img?`<button class="psbtn del" onclick="closePhotoSheet();products[${k}].img='';saveProd(${k});productsView()"><span>🗑</span><div><b>ລຶບຮູບ</b></div></button>`:''}</div>`;
+  d.onclick=e=>{if(e.target===d)closePhotoSheet()};
+  document.body.appendChild(d);
+}
+function closePhotoSheet(){const d=$('#psheet');if(d)d.remove()}
 function addProd(){products.unshift({id:uid(),ord:-Date.now(),cat:'ອື່ນໆ',name:'',price:0,unit:'',ship:'',note:''});saveProd(0);productsView()}
 function saveProd(k){saveLocal();putRow('product',products[k]);queueCatalog()}
 /* public price list for the company website: name, category, sale price, unit, photo — never cost or shelf */
@@ -1320,6 +1355,7 @@ const I18N=[
 ['ຈົດລາຍລະອຽດ, ຈຳນວນຄົນງານ, ບັນຫາທີ່ພົບ, ສິ່ງທີ່ຕ້ອງເຮັດຕໍ່...','จดรายละเอียด จำนวนคนงาน ปัญหาที่พบ สิ่งที่ต้องทำต่อ...','Notes, number of workers, problems, next steps...'],['📷 ໃສ່ຮູບ','📷 ใส่รูป','📷 Add photo'],
 ['ກະລຸນາໃສ່ຫົວຂໍ້ກ່ອນ','กรุณาใส่หัวข้อก่อน','Please enter a title first'],['ບັນທຶກແລ້ວ','บันทึกแล้ว','Saved'],['ລຶບບັນທຶກນີ້?','ลบบันทึกนี้?','Delete this entry?'],
 ['ຕິດຕັ້ງແອັບລົງມືຖື / ຄອມ','ติดตั้งแอปลงมือถือ / คอม','Install the app on phone / computer'],['ເປີດໄວ ບໍ່ຕ້ອງພິມລິ້ງ ມີໄອຄອນຢູ່ໜ້າຈໍ','เปิดเร็ว ไม่ต้องพิมพ์ลิงก์ มีไอคอนบนหน้าจอ','Opens fast from an icon on your home screen'],['ຕິດຕັ້ງ','ติดตั้ง','Install'],['ປິດ','ปิด','Close'],['ຕິດຕັ້ງແລ້ວ','ติดตั้งแล้ว','Installed'],
+['ຖ່າຍຮູບ','ถ่ายรูป','Take photo'],['ເປີດກ້ອງມືຖື','เปิดกล้องมือถือ','Open the camera'],['ເລືອກຮູບ','เลือกรูป','Choose photo'],['ຈາກຄັງຮູບ ຫຼື ໄຟລ໌','จากคลังรูป หรือ ไฟล์','From gallery or files'],['ຮູບສິນຄ້າ','รูปสินค้า','Product photo'],['ຖ່າຍ / ອັບໂຫຼດຮູບ','ถ่าย / อัปโหลดรูป','Take / upload photo'],['➕ ພິມໝວດໃໝ່...','➕ พิมพ์หมวดใหม่...','➕ Type a new category...'],['ຊື່ໝວດໃໝ່:','ชื่อหมวดใหม่:','New category name:'],
 ['ກີບ','กีบ','Kip'],['ບາດ','บาท','Baht'],['ໂດລາ','ดอลลาร์','Dollar'],
 ['ສ້າງ','สร้าง','New'],['ບິນຂາຍ','บิลขาย','Sales bill'],['ສະແດງ','แสดง','Show'],['ຍັງບໍ່ມີລາຍເຊັນ — ຕັ້ງໃນ ⚙️ ຕັ້ງຄ່າ','ยังไม่มีลายเซ็น — ตั้งใน ⚙️ ตั้งค่า','No signature yet — set it in ⚙️ Settings'],['ຍັງບໍ່ໄດ້ຕັ້ງ','ยังไม่ได้ตั้ง','not set'],['ສະແດງ QR & ເລກບັນຊີ','แสดง QR & เลขบัญชี','Show QR & bank account'],
 ];
