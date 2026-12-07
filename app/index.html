@@ -60,6 +60,8 @@ input[readonly]{background:#F1F4F2;color:var(--muted)}
 .pimg img{width:100%;height:100%;object-fit:cover}
 button.pimg{padding:0;font-family:inherit}
 .catsel{min-width:130px;cursor:pointer}
+.shipsel{min-width:96px;font-size:13px;padding:9px 6px 9px 8px;cursor:pointer}
+.notein{min-width:210px;font-size:13.5px}
 .psheet{position:fixed;inset:0;z-index:80;background:rgba(0,38,28,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
 .psbox{background:#fff;width:min(420px,100%);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:psup .2s ease-out}
 @keyframes psup{from{transform:translateY(40px);opacity:0}}
@@ -934,8 +936,8 @@ function productsView(){
    ${can('editPrices')?`<td><input type="text" inputmode="numeric" value="${pv(p.cost)}" style="text-align:right;min-width:110px;background:#F3F7F5" oninput="numIn(this,CUR[prodCur].dec)" onchange="products[${k}].cost=pin(this);saveProd(${k})"></td>`:''}
    <td><input value="${esc(p.unit)}" style="width:70px" onchange="products[${k}].unit=this.value;saveProd(${k})"></td>
    <td><input value="${esc(p.shelf)}" placeholder="A-01" style="width:90px" onchange="products[${k}].shelf=this.value.trim();saveProd(${k})"></td>
-   <td><select onchange="products[${k}].ship=this.value;saveProd(${k})">${['','ລວມ','ບໍ່ລວມ'].map(o=>`<option ${p.ship===o?'selected':''}>${o}</option>`).join('')}</select></td>
-   <td><input value="${esc(p.note)}" onchange="products[${k}].note=this.value;saveProd(${k})"></td>
+   <td><select class="shipsel" onchange="products[${k}].ship=this.value;saveProd(${k})">${['','ລວມ','ບໍ່ລວມ'].map(o=>`<option ${p.ship===o?'selected':''}>${o}</option>`).join('')}</select></td>
+   <td><input class="notein" value="${esc(p.note)}" title="${esc(p.note)}" onchange="products[${k}].note=this.value;saveProd(${k})"></td>
    <td><button class="x" onclick="if(confirm('ລຶບ?')){removeRow(products[${k}].id,'product');products.splice(${k},1);saveLocal();queueCatalog();productsView()}">×</button></td></tr>`).join('')}</table>
   <p style="color:var(--muted);font-size:13px">💡 ຊ່ອງສີສົ້ມ = ຍັງບໍ່ມີລາຄາ · ກົດ 📷 ເພື່ອໃສ່ຮູບສິນຄ້າ · ນຳເຂົ້າ Excel: ຕ້ອງມີຫົວຖັນ "ຊື່ສິນຄ້າ" ແລະ "ລາຄາຂາຍ" (ຖັນ "ລາຄາຕົ້ນທຶນ" ມີ ຫຼື ບໍ່ມີ ກໍໄດ້) (ດາວໂຫຼດ Excel ເພື່ອເບິ່ງແບບຟອມ)</p></div>`;
 }
